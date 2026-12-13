@@ -82,7 +82,7 @@ def _trim(text: Optional[str], limit: int) -> Optional[str]:
 # Words that say nothing about which event or venue this is.  Leaving them in
 # makes unrelated listings look alike ("… Barcelona" vs "… Barcelona").
 _STOP_TOKENS = frozenset(
-    "barcelona bcn spain the at en el la de del with presents pres presenta and by amb con in of a i y".split()
+    "barcelona bcn spain buenos aires bsas caba argentina the at en el la de del with presents pres presenta and by amb con in of a i y".split()
 )
 _GENERIC_VENUES = frozenset(["", "tba", "tbc", "secret location", "online", "catalunya", "city center", "city centre"])
 
@@ -269,7 +269,7 @@ _POPULARITY_MAX = 60.0
 _SOURCE_PRIOR = {"meetup": 8, "ra": 8, "xceed": 7, "dice": 7, "luma": 6, "eventbrite": 5}
 
 _BOOSTS = (
-    ("international crowd", 0, r"international|expats?|erasmus|foreigners?|newcomers?|new in (?:town|barcelona)"
+    ("international crowd", 0, r"international|expats?|erasmus|foreigners?|newcomers?|new in (?:town|barcelona|buenos aires)"
      r"|english[- ]speaking|in english|language exchange|intercambio de idiomas|intercanvi d.idiomes"
      r"|multilingual|polyglot|digital nomads?|couchsurfing|internations"),
     ("social", 5, r"social|mixer|meet new people|make (?:new )?friends|after ?work|networking|pub crawl"
@@ -352,8 +352,16 @@ def _popularity_points(count: int, source: str) -> float:
     return _POPULARITY_MAX * min(1.0, math.log1p(count) / math.log1p(scale))
 
 
-def score(candidate: Candidate) -> None:
-    """Fill ``candidate.score`` / ``signals`` / ``language``."""
+_NEAR_HOME_POINTS = 6
+
+
+def score(candidate: Candidate, city: Optional[City] = None) -> None:
+    """Fill ``candidate.score`` / ``signals`` / ``language``.
+
+    ``city`` switches two city-dependent rules: the Argentine-crowd boost is for
+    cities abroad (in Argentina every crowd is Argentine, so it says nothing),
+    and a city with a ``home_area`` nudges events in that neighbourhood up.
+    """
     ev = candidate.event
     signals: List[str] = []
 
@@ -405,9 +413,14 @@ def score(candidate: Candidate) -> None:
             boost += pts
             signals.append(name)
     total += min(boost, _BOOST_CAP)
-    if _ARGENTINE.search(body):
+    if (city is None or city.country != "AR") and _ARGENTINE.search(body):
         total += _ARGENTINE_POINTS
         signals.append("Argentine crowd")
+    if city is not None and city.home_area:
+        label, pattern = city.home_area
+        if re.search(r"\b(?:%s)\b" % pattern, fold(" ".join(filter(None, [ev.venue, ev.address, ev.area])))):
+            total += _NEAR_HOME_POINTS
+            signals.append(label)
 
     headline = fold(" ".join([ev.title, " ".join(str(t) for t in ev.tags)]))
     for name, pts, pattern in _PENALTIES:

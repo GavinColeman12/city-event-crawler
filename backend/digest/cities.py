@@ -19,6 +19,9 @@ class City:
     tz: str         # IANA timezone
     lat: float
     lon: float
+    # Where the reader is staying: (label, regex over venue / address / area).
+    # Events there get a small "near you" nudge in the pre-sort; None = no nudge.
+    home_area: Optional[Tuple[str, str]] = None
 
     @property
     def zone(self) -> ZoneInfo:
@@ -27,12 +30,23 @@ class City:
 
 CITIES = {
     "barcelona": City("barcelona", "Barcelona", "ES", "Europe/Madrid", 41.3851, 2.1734),
+    # Centred on Palermo Soho (Plaza Serrano), where Gavin is staying, not on the
+    # Obelisco: radius-based sources then reach the whole city and the northern
+    # suburbs' river-side venues without drifting south.
+    "buenos-aires": City(
+        "buenos-aires", "Buenos Aires", "AR", "America/Argentina/Buenos_Aires", -34.5889, -58.4306,
+        home_area=("near you (Palermo)", r"palermo|villa crespo|chacarita|colegiales|plaza serrano|plaza italia|comuna 1[45]"),
+    ),
 }
+
+# The city a run covers when --city is not given.  Gavin moved from Barcelona
+# to Buenos Aires in December 2026; change this one line to move the digest.
+DEFAULT_CITY = "buenos-aires"
 
 
 def get_city(key: str) -> City:
     try:
-        return CITIES[key.strip().lower()]
+        return CITIES[key.strip().lower().replace(" ", "-").replace("_", "-")]
     except KeyError:
         raise ValueError("unknown city %r (known: %s)" % (key, ", ".join(sorted(CITIES))))
 

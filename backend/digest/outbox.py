@@ -27,9 +27,9 @@ SCHEMA = 1
 
 # Used for the outbox commits only; no repository or global git config is changed.
 _IDENTITY = {
-    "GIT_AUTHOR_NAME": "Barcelona digest",
+    "GIT_AUTHOR_NAME": "City digest",
     "GIT_AUTHOR_EMAIL": "digest-bot@users.noreply.github.com",
-    "GIT_COMMITTER_NAME": "Barcelona digest",
+    "GIT_COMMITTER_NAME": "City digest",
     "GIT_COMMITTER_EMAIL": "digest-bot@users.noreply.github.com",
 }
 _CREDENTIALS_IN_URL = re.compile(r"://[^/@\s]+@")

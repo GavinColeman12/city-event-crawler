@@ -1,7 +1,14 @@
 # City digest
 
 A daily "what's on today + tomorrow" message for one city, ranked for the
-international / expat crowd and delivered to WhatsApp. Built for Barcelona.
+international / expat crowd and delivered to WhatsApp. Built for Barcelona;
+since December 2026 it runs for **Buenos Aires** (Gavin is staying in Palermo
+Soho). The city is one line: `DEFAULT_CITY` in `cities.py`.
+
+Buenos Aires coverage: Meetup, RA, Eventbrite, Luma and Instagram. DICE and
+Xceed have no listings there and are skipped automatically. The city's main
+ticket platforms (Venti, Passline, Ticketek, Livepass) have no collector yet,
+so the runbook's web-search step does more of the work than it did in Barcelona.
 
 It is independent of the NYC search pipeline in `backend/pipeline.py`: no
 database, no Anthropic key, and nothing to install beyond `httpx`.

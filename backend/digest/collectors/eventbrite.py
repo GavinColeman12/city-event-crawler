@@ -37,6 +37,8 @@ SOURCE = "eventbrite"
 CITY_PARAMS = {
     # place_id = Who's-On-First locality id used by Eventbrite's "places" filter.
     "barcelona": {"place_id": "101748323", "slug": "spain--barcelona", "radius_km": 25.0},
+    # Locality id from Eventbrite's own place search (checked 2026-12-13).
+    "buenos-aires": {"place_id": "421174285", "slug": "argentina--buenos-aires", "radius_km": 25.0},
 }
 
 BASE = "https://www.eventbrite.com"

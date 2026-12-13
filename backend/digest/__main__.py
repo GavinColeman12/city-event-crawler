@@ -22,7 +22,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from backend.digest import engine, outbox, render, whatsapp
-from backend.digest.cities import get_city
+from backend.digest.cities import DEFAULT_CITY, get_city
 from backend.digest.collectors import REGISTRY
 from backend.digest.http import make_client
 
@@ -241,7 +241,7 @@ def cmd_check(args) -> int:
 
 
 def _add_collect_options(parser) -> None:
-    parser.add_argument("--city", default="barcelona")
+    parser.add_argument("--city", default=DEFAULT_CITY)
     parser.add_argument("--sources", help="comma-separated subset of: %s, instagram" % ", ".join(REGISTRY))
     parser.add_argument("--no-instagram", action="store_true")
     parser.add_argument("--max-per-day", type=int, default=26, help="shortlist size per day (default 26)")

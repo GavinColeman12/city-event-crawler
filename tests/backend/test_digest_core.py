@@ -434,3 +434,33 @@ def test_brief_lists_every_shortlisted_candidate_with_its_id_and_source_status()
     assert "xceed FAILED (HTTP 503)" in brief and "instagram skipped (not configured)" in brief
     assert "===== TODAY · Thu 12 Nov — 2 live events found" in brief
     assert "stats: 520 interested on RA · RA Pick" in brief
+
+
+# ───────────────────────── Buenos Aires ─────────────────────────
+
+def test_default_city_is_buenos_aires_and_every_spelling_resolves():
+    from backend.digest import cities
+    assert cities.DEFAULT_CITY == "buenos-aires"
+    city = get_city("Buenos Aires")
+    assert city is get_city("buenos_aires") is get_city(cities.DEFAULT_CITY)
+    assert (city.name, city.country, city.tz) == ("Buenos Aires", "AR", "America/Argentina/Buenos_Aires")
+
+
+def test_sources_without_buenos_aires_listings_are_left_out():
+    from backend.digest.collectors import REGISTRY, load
+    covered = [n for n in REGISTRY if "buenos-aires" in load(n).CITY_PARAMS]
+    assert covered == ["meetup", "ra", "eventbrite", "luma"]
+
+
+def test_in_buenos_aires_no_argentine_boost_but_palermo_is_near_home():
+    ba = get_city("buenos-aires")
+    event = make(source="ra", title="Fiesta Bresh", venue="Niceto Club", address="Niceto Vega 5510, Palermo")
+    abroad = cand.merge_duplicates([event])[0]
+    cand.score(abroad, CITY)
+    assert "Argentine crowd" in abroad.signals and "near you (Palermo)" not in abroad.signals
+    home = cand.merge_duplicates([event])[0]
+    cand.score(home, ba)
+    assert "Argentine crowd" not in home.signals and "near you (Palermo)" in home.signals
+    far = cand.merge_duplicates([make(source="ra", title="Fiesta Bresh", venue="Estadio Obras", address="Núñez")])[0]
+    cand.score(far, ba)
+    assert home.score == far.score + cand._NEAR_HOME_POINTS

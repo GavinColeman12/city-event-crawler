@@ -104,6 +104,19 @@ CITY_HANDLES: Dict[str, List[str]] = {
         "whatsonbcn",                    # What's On Barcelona weekly rundown, ~3.5K followers (added at Gavin's request)
         "ordatwins",                     # Orda Twins, Barcelona guides by two creators, ~153K followers (added at Gavin's request)
     ],
+    # Buenos Aires.  The first four returned recent posts in a live run on
+    # 2026-12-13.  The last two are named by a second source each but the posts
+    # actor returned nothing for them that day (it was failing for every handle
+    # in the batch, see CLAUDE.md "Apify actor reliability"); they cost nothing
+    # when they return nothing.
+    "buenos-aires": [
+        "crobarclub",                    # Crobar, Palermo superclub (live run)
+        "movistararenaar",               # Movistar Arena, Villa Crespo, 15,000 capacity (live run)
+        "labombadetiempo",               # La Bomba de Tiempo, Monday percussion night at Konex (live run)
+        "lunaparkoficial",               # Luna Park (live run)
+        "nicetoclub",                    # Niceto Club, Palermo (venue guide lists this handle)
+        "lachicadelosplanes",            # "La chica de los planes", Buenos Aires outings guide
+    ],
 }
 
 # City-guide accounts: they do not run events, they pick the best things on in
@@ -111,6 +124,7 @@ CITY_HANDLES: Dict[str, List[str]] = {
 # to be prioritised, so the brief shows their posts first and in full.
 GUIDE_HANDLES: Dict[str, List[str]] = {
     "barcelona": ["planesenbarcelona", "barcelonasecreta", "whatsonbcn", "ordatwins"],
+    "buenos-aires": ["lachicadelosplanes"],
 }
 
 # NOT used by default.  Each is linked from the organisation's own website
@@ -122,6 +136,11 @@ CANDIDATE_HANDLES: Dict[str, List[str]] = {
         "timeoutbcn", "barcelonametropolitan", "thisisbarcelona_official",
         "ottozutzclub", "moog_barcelona", "opiumbarcelona", "shokobarcelona", "laterrrazza",
         "brunchbcn", "pobleespanyol",
+    ],
+    # Guesses that returned nothing on 2026-12-13; none is confirmed.
+    "buenos-aires": [
+        "fiestabresh", "ciudadculturalkonex", "buenosaires.secreta", "disfrutemosba",
+        "timeoutbuenosaires", "complejoartmedia", "teatrovorterix", "hipodromodepalermo",
     ],
 }
 
@@ -514,11 +533,12 @@ def main() -> int:
     from backend.digest.http import make_client
 
     token = _load_token()
-    handles = CITY_HANDLES["barcelona"][:3]
+    from backend.digest.cities import DEFAULT_CITY
+    handles = CITY_HANDLES[DEFAULT_CITY][:3]
 
     async def run() -> List[dict]:
         async with make_client() as client:
-            return await collect_posts(get_city("barcelona"), client, token, handles=handles, per_account=2)
+            return await collect_posts(get_city(DEFAULT_CITY), client, token, handles=handles, per_account=2)
 
     try:
         posts = asyncio.run(run())

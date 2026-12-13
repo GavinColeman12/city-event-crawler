@@ -146,6 +146,15 @@ async def _run_instagram(city: City, client, token: str, stories_dir: Optional[s
     return found, status
 
 
+def _covers(name: str, city: City) -> bool:
+    """False only when the collector loads and says it has nothing for this city."""
+    try:
+        params = getattr(load(name), "CITY_PARAMS", None)
+    except Exception:  # noqa: BLE001 — let _run_collector report the broken module
+        return True
+    return params is None or city.key in params
+
+
 async def collect_all(
     city: City,
     now: datetime,
@@ -161,6 +170,11 @@ async def collect_all(
     """
     env = os.environ if env is None else env
     names = [n for n in (sources or REGISTRY) if n != "instagram"]
+    if sources is None:
+        # A source with no parameters for this city does not cover it (DICE and
+        # Xceed have no Buenos Aires listings).  Leave it out rather than report
+        # it as broken every day; naming it in --sources still runs it.
+        names = [n for n in names if _covers(n, city)]
     start, end = collection_window(city, now)
     denied = _DeniedHosts()
     warnings = _CollectorWarnings()
@@ -219,7 +233,7 @@ def build_payload(
     merged = cand.merge_duplicates(kept)
     today, tomorrow = cand.bucket(merged, city, now)
     for candidate in today + tomorrow:
-        cand.score(candidate)
+        cand.score(candidate, city)
     today_date = cand.digest_day(now, city)
     return {
         "generated_at": now.isoformat(timespec="seconds"),

@@ -14,14 +14,14 @@ import json
 import sys
 import time
 
-from backend.digest.cities import collection_window, get_city
+from backend.digest.cities import DEFAULT_CITY, collection_window, get_city
 from backend.digest.http import make_client
 from backend.digest.models import validate_event
 
 
 def main(module) -> int:
     parser = argparse.ArgumentParser(description="Live smoke for the %s collector" % module.SOURCE)
-    parser.add_argument("city", nargs="?", default="barcelona")
+    parser.add_argument("city", nargs="?", default=DEFAULT_CITY)
     parser.add_argument("--json", action="store_true", help="dump every event as JSON instead of a summary")
     parser.add_argument("--limit", type=int, default=8, help="events to show in the summary")
     args = parser.parse_args()

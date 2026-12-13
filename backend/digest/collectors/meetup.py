@@ -41,6 +41,9 @@ CITY_PARAMS = {
     # metro reaches (L'Hospitalet, Badalona, Sant Adrià) and leaves out places
     # that are a train ride away (Sabadell, Sitges, Terrassa).
     "barcelona": {"lat": 41.3851, "lon": 2.1734, "radius": 10},
+    # Centred on Palermo Soho; 12 mi covers the whole city plus Vicente López,
+    # Olivos and San Isidro, where the river-side venues are.
+    "buenos-aires": {"lat": -34.5889, "lon": -58.4306, "radius": 12},
 }
 
 GQL_URL = "https://www.meetup.com/gql2"

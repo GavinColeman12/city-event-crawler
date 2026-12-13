@@ -286,7 +286,7 @@ def brief_text(payload: dict, about_chars: int = 160, caption_chars: int = 400,
             meta.append("listing language: %s" % c.get("language", "unknown"))
             out.append("  %s" % " | ".join(meta))
             signals = c.get("signals") or []
-            kinds = [s for s in signals if s in _KIND_SIGNALS]
+            kinds = [s for s in signals if s in _KIND_SIGNALS or s.startswith("near you")]
             flags = [s[len("penalty: "):] for s in signals if s.startswith("penalty: ")]
             if kinds or flags:
                 out.append("  looks like: %s%s" % (", ".join(kinds) or "unclear",
@@ -303,8 +303,9 @@ def brief_text(payload: dict, about_chars: int = 160, caption_chars: int = 400,
     posts = [p for p in posts if p.get("guide")] + [p for p in posts if not p.get("guide")]
     if posts:
         out.append("")
-        out.append("===== INSTAGRAM — %d recent posts from Barcelona event accounts (unstructured: read for "
-                   "events happening today or tomorrow; from CITY GUIDE posts take organised events, not markets) =====" % len(posts))
+        out.append("===== INSTAGRAM — %d recent posts from %s event accounts (unstructured: read for "
+                   "events happening today or tomorrow; from CITY GUIDE posts take organised events, not markets) ====="
+                   % (len(posts), payload["city"]["name"]))
         for post in posts:
             likes = post.get("likes")
             likes_text = "%s likes" % _num(likes) if _is_count(likes) else "likes hidden"

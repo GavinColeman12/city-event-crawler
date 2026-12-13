@@ -37,6 +37,8 @@ SOURCE = "ra"
 
 CITY_PARAMS = {
     "barcelona": {"area_id": 20, "url_path": "es/barcelona"},
+    # { areas(searchTerm: "Buenos Aires") } -> 395 / buenosaires / AR (checked 2026-12-13).
+    "buenos-aires": {"area_id": 395, "url_path": "ar/buenosaires"},
 }
 
 GRAPHQL_URL = "https://ra.co/graphql"
