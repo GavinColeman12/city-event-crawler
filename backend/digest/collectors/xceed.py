@@ -54,6 +54,9 @@ SOURCE = "xceed"
 
 CITY_PARAMS = {
     "barcelona": {"slug": "barcelona"},
+    # No "new-york": Xceed has a city record (/v1/cities/new-york) but the
+    # listing returns total 0 for it (checked 2026-12-15; Barcelona gave 308 in
+    # the same minute), so the engine leaves this source out there.
 }
 
 EVENT_API = "https://event-b2c.xceed.me"

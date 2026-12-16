@@ -1,4 +1,4 @@
-# Buenos Aires daily digest — runbook for the scheduled run
+# New York City daily digest — runbook for the scheduled run
 
 You are running unattended as a scheduled task. Nobody is watching this session, so
 make the calls yourself, finish the job, and report plainly at the end. Do not ask
@@ -6,8 +6,8 @@ questions.
 
 ## Who this is for
 
-Gavin is staying in **Buenos Aires, in Palermo Soho** (he moved on from
-Barcelona in December 2026; the scheduled task may still carry the old
+Gavin is in **New York City** for three weeks from 15 December 2026 (he was in
+Barcelona, then Buenos Aires; the scheduled task may still carry the old
 "Barcelona" name and fetch the `barcelona-digest` branch — that is expected,
 this runbook is the current one). Every day he wants one message with the five
 best things happening **today** (from now on, including tonight's clubs) and the
@@ -15,20 +15,26 @@ five best **tomorrow**, so he can decide where to go with friends without
 researching anything himself. He is in his twenties, works in tech and startups,
 speaks English, and goes out with an international crowd.
 
-What he asked for: **all the fun events in Buenos Aires** — the most popular
-things on in the city, whoever they are for, locals or visitors — with *the
-stats* for each, and *no kinky parties*. Things close to Palermo Soho are easier
-for him (see step 4), but a big night across town still beats a small one next
-door.
+What he asked for: the **most popular** events in the city, whoever they are
+for — locals or visitors — with *the stats* for each, and *no kinky parties*.
+He also wants anything with a largely **Argentine** crowd pushed towards the top
+(see step 4).
 
-Two things about this city to keep in mind while you pick:
+Three things about this city to keep in mind while you pick:
 
-- **It runs late.** Dinner is at 21:00–22:00, bars fill around midnight and
-  clubs after 02:00. A club listing that "starts" at 23:59 or 01:00 is normal.
-  The run fires in the late morning local time, so almost all of today is still
-  ahead.
-- **Prices are in Argentine pesos (ARS).** Copy them as the sources give them;
-  do not convert.
+- **We do not know which neighbourhood he is staying in**, so there is no "near
+  you" rule. Instead, always name the neighbourhood and borough of every pick
+  (see step 4): "Bushwick, Brooklyn" tells him far more than a venue name.
+- **Prices are in US dollars (USD).** Copy them as the sources give them. Ticket
+  sites often show a price before fees; do not add or guess the fees.
+- **It is the holiday season.** Christmas, New Year's Eve and New Year's Day fall
+  inside his stay. Many regular nights pause and one-off holiday events take
+  their place; New Year's Eve events are ticketed and sell out, so check that he
+  can still get in.
+
+The run fires just before 3 pm New York time, so "today" means from now on:
+tonight's shows, parties and clubs. Leave out anything that has already started
+and cannot be joined late.
 
 ## The job
 
@@ -57,50 +63,59 @@ Everything runs from the repository root with `python3`. The only dependency is
    python3 -m backend.digest collect --out /tmp/candidates.json --brief /tmp/brief.txt
    ```
 
-   This scrapes Meetup, Resident Advisor, Eventbrite and Luma (and Instagram,
-   when an Apify token is configured; DICE and Xceed do not cover Buenos Aires
-   and are left out automatically), removes kink / fetish / swinger
+   This scrapes Meetup, Resident Advisor, DICE, Eventbrite and Luma (and
+   Instagram, when an Apify token is configured; DICE is back as a source — it
+   covers New York heavily — while Xceed has no New York listings and is left
+   out automatically), removes kink / fetish / swinger
    listings, merges duplicates, and shortlists the strongest candidates for each
    day. Read the summary it prints, then read `/tmp/brief.txt` in full — that is
    your candidate list (if your file reader stops partway, read the rest before
    choosing). Each candidate has an id in square brackets and a `stats` line
    holding the real numbers the sources published.
 
-3. **Find what the scrapers miss** (required — at least six and up to ten web searches)
+   Meetup currently hides its "going" numbers from the scripts (the summary says
+   so when it happens). A Meetup event then has no headcount at all: treat it as
+   unproven, not as empty, and only pick one if another source shows its size.
 
-   In Buenos Aires this step carries most of the digest. The scraped sources
-   are thin here (a typical run gives a handful of RA events, some Eventbrite
-   stand-up and little else) because the city's concerts and club nights are
-   sold on local platforms the scripts do not read: Venti, Passline, Ticketek,
-   Livepass, All Access, Bombo, Alpogo, Fever and Alternativa Teatral. So
-   search for today and tomorrow: arena and stadium concerts (Movistar Arena,
-   Luna Park, Estadio River Plate / Monumental, Vélez, Estadio Obras, Teatro
-   Gran Rex, Teatro Vorterix, C Complejo Art Media, Niceto Club, Ciudad
-   Cultural Konex, Hipódromo de Palermo), home matches of Boca, River, Racing,
-   Independiente, San Lorenzo and the national team, festivals, fairs, city
-   celebrations and public holidays (feriados). Look for organised events with a
+3. **Find the big things scrapers miss** (required — at least five and up to ten web searches)
+
+   The sources above are strong on club nights, small gigs, socials and tech
+   meetups and weak on the events that draw the biggest crowds, which in New
+   York are sold through Ticketmaster, AXS, SeatGeek and the venues' own sites.
+   Search for today and tomorrow: arena, stadium and big-room concerts (Madison
+   Square Garden, Barclays Center, UBS Arena, Radio City Music Hall, Beacon
+   Theatre, Brooklyn Steel, Terminal 5, Webster Hall, Brooklyn Paramount,
+   Knockdown Center, Elsewhere, Avant Gardner), festivals, city celebrations
+   and public holidays. Look for organised events with a
    line-up or a host, not markets or things to wander round. Add each one you can pin down — a
    specific event with a date and venue your sources agree on — as a `custom`
    pick candidate, with the best link you found (artist, venue or ticket seller;
    a listings page will do). If sources disagree on date or venue, mention it in
    `note` instead of listing it. Only skip this step if you have no search tool.
 
-   One of those searches must be for **the big party brands and club nights**
-   today and tomorrow: Fiesta Bresh, Fiesta Polenta, Fiesta Plop, Club 69 at
-   Niceto, La Bomba de Tiempo (Mondays at Konex), and what is on at Crobar,
-   Niceto Club, Under Club, Club Aráoz, Rose in Rio, Jet and the Costanera
-   clubs. Search the ticket platforms by name ("Venti Buenos Aires sábado",
-   "Passline fiesta Palermo") as well as the venues.
+   One of those searches must be for **home games** today and tomorrow: Knicks
+   and Rangers (Madison Square Garden), Nets (Barclays Center), Islanders (UBS
+   Arena), and Giants and Jets (MetLife Stadium). Check the team's own schedule
+   for whether the game is at home; an away game is not an event.
 
-   One of those searches must be for **daytime and early-evening parties**
-   today and tomorrow: sunsets, after-offices, rooftop and open-air sessions
-   (Punta Carrasco, Costanera Norte, the Hipódromo, Palermo rooftops). Gavin
-   went to the equivalent tardeos in Barcelona, so a confirmed one is a strong
-   pick.
+   One of those searches must be for **holiday-season one-offs** today and
+   tomorrow: one-night holiday concerts and parties, New Year's Eve events (on
+   30 and 31 December), and seasonal shows with a fixed start time. The things
+   that simply run daily for weeks — Christmas markets (Bryant Park, Union
+   Square, Columbus Circle), holiday light displays, window displays, the
+   Rockefeller tree, ice rinks — are not picks; see the organised-events rule in
+   step 4.
 
-   One of those searches must be for **Palermo itself**: what is on tonight and
-   tomorrow in Palermo Soho, Palermo Hollywood, Villa Crespo and Chacarita
-   (live music bars, comedy, hosted socials, founders' and tech meetups).
+   One of those searches must be for **Argentine events** today and tomorrow:
+   concerts by Argentine artists (rock nacional, trap, cumbia, cuarteto), Argentine
+   club nights such as Bresh, peñas, tango milongas with a young crowd, and
+   Argentina or Boca/River match screenings in Argentine bars.
+
+   One of those searches must be for **day parties and rooftop parties** today
+   and tomorrow: afternoon and early-evening club sessions, day parties, heated
+   or enclosed rooftop parties and brunch parties (it is winter, so most are
+   indoors). Gavin went to the equivalent tardeos in Barcelona, so a confirmed
+   one is a strong pick.
 
 4. **Pick up to five for today and up to five for tomorrow**
 
@@ -109,26 +124,35 @@ Everything runs from the repository root with `python3`. The only dependency is
    - **Popularity decides.** Rank by how many people will be there: real
      headcounts ("going" on Meetup, "interested" on RA, "guests" on Luma), venue
      capacity for concerts and matches, and demand signals (sold out, RA Pick,
-     selling fast, Xceed's popularity rank). Compare like with like: 60 going is
+     selling fast). Compare like with like: 60 going is
      a big meetup, 500 interested is a packed club night, an arena show beats both.
-     Language and audience do not matter — a Spanish-only event with a huge
-     crowd outranks a small English-speaking one.
-   - **Near Palermo Soho: a tie-breaker, and always say where.** Gavin is
-     staying in Palermo Soho. Between two events of similar size, prefer the one
-     in Palermo (Soho or Hollywood), Villa Crespo, Chacarita or Colegiales; the
-     brief marks these "near you (Palermo)" under `looks like`. It is only a
-     tie-breaker: an arena show in Núñez, a big night on the Costanera or a
-     match in La Boca still outranks a small bar next door. For every pick, put
-     the barrio in the `why` and, when it is not near Palermo, roughly how far
-     ("Costanera Norte, 15 min by taxi"), because venue names mean nothing to
-     someone new to the city. (In Barcelona this slot held a boost for Argentine
-     crowds; here every crowd is Argentine, so that rule is gone.)
+     Language and audience do not matter — a big event for a crowd that is not
+     his own outranks a small one aimed at visitors or expats.
+   - **Argentine crowd: a big boost.** Gavin asked for this explicitly. An event
+     whose crowd will be largely Argentine — a concert by an Argentine artist, an
+     Argentine party brand (Bresh), a peña, an Argentina match screening, an
+     Argentine community social — ranks well above what its headcount alone
+     would earn: put a real one in the top two of its day, ahead of a bigger
+     ordinary club night or meetup. The brief marks keyword matches as
+     "Argentine crowd" under `looks like`; that is a hint, so check it is real
+     (a tango class for tourists is not an Argentine crowd) and look for ones it
+     missed, since listings rarely state an artist's nationality. Say in the
+     `why` that the crowd is Argentine. This does not replace popularity for
+     everything else: a very big general event (an arena show, a major
+     festival) needs no extra argument.
+     The "never" rules below still apply.
+   - **Always say where.** We do not know which neighbourhood Gavin is staying
+     in, so no area gets a preference. For every pick, put the neighbourhood and
+     borough in the `why` ("East Village, Manhattan", "Bushwick, Brooklyn",
+     "Ridgewood, Queens"; for UBS Arena say "Elmont, just past Queens — LIRR from
+     Penn Station or Grand Central", for MetLife "East Rutherford, New Jersey"),
+     because venue names mean nothing to someone new to the city.
    - **Organised events first; markets and wander-arounds last.** Gavin asked
      for this explicitly after a week of digests led by a Christmas market, a
      tapas route and a light display: he wants *organised* events, not "random
      markets". An organised event has a host or a line-up, a start time and a
      reason for a crowd to be in one room together: a concert, a club night, a
-     tardeo, a match, a ticketed festival with a programme, a hosted social,
+     day party, a game, a ticketed festival with a programme, a hosted social,
      founders' drinks, a comedy night, a run club. Fill the day's slots with
      those.
      An open-format plan — a market, a Christmas fair, a tapas route, a light
@@ -137,12 +161,14 @@ Everything runs from the repository root with `python3`. The only dependency is
      however many likes a city guide's post about it has. Allow at most **one
      per day**, never in the top two, and only when it is a genuine one-off
      happening on that day (a switch-on ceremony with a stage, the main night
-     of a neighbourhood festival, a street food fair that runs one weekend).
-     Something that is open every day for weeks (a Christmas market, a
-     month-long tapas route, a light trail) is never a pick; if it has just
+     of a neighbourhood festival, a tree-lighting with a programme, a street
+     food fair that runs one weekend).
+     Something that is open every day for weeks (a Christmas market or holiday
+     market, a holiday light display, a month-long food route, a light trail)
+     is never a pick; if it has just
      opened, one clause in `note` is enough, once, and not again on later days.
-     The city-guide accounts (@lachicadelosplanes — marked CITY GUIDE in the
-     brief) are still worth
+     The city-guide accounts (@secret_nyc, @timeoutnewyork, @nyc_forfree —
+     marked CITY GUIDE in the brief) are still worth
      reading, but for the organised things they feature: a festival with a
      line-up, a concert, a one-night party, a ticketed food-and-music event.
      Their round-up posts list several items; go through every one and keep
@@ -154,8 +180,8 @@ Everything runs from the repository root with `python3`. The only dependency is
    - **Language exchanges go last.** Gavin has been to them and did not like
      them: the groups were uncomfortably small and the crowd was odd. This covers
      anything whose format is a language exchange or intercambio (Mundo Lingo
-     and similar), including the "Language Exchange & Party" nights that bolt on
-     board games, salsa or free club entry. Do not pick one while any
+     and similar), including the "Language Exchange & Party" / international
+     social nights that bolt on board games, salsa or free club entry. Do not pick one while any
      other reasonable event is available, however high its headcount or score;
      a shorter list is better than one padded with a language exchange.
    - **Still things worth an evening:** concerts, club nights, festivals, matches,
@@ -173,13 +199,13 @@ Everything runs from the repository root with `python3`. The only dependency is
          15 "going" on Meetup or 20 guests on Luma, with no second signal showing
          a real crowd, is an empty room. Leave it out however good it sounds —
          a one-person "interested" count is a warning, not a detail. This holds
-         for boosted categories too: a night near Palermo or a sunset party still needs
+         for boosted categories too: an Argentine night or a day party still needs
          evidence that people are actually going.
        - A low listing number can be overruled only by strong outside evidence:
          a venue or promoter post with real engagement, a sold-out or
          last-tickets state, or a recurring night you can show regularly fills.
          Say which in the reason.
-       - An event with no number at all (DICE, most Xceed, web finds) needs a
+       - An event with no number at all (DICE, web finds) needs a
          second signal to be picked: an Instagram post with engagement, a known
          large venue, or coverage by a city guide.
        - Put the forecast in the reason in plain words — "expect a few hundred",
@@ -216,9 +242,9 @@ Everything runs from the repository root with `python3`. The only dependency is
      ],
      "tomorrow": [
        {"id": "ra-5e6f7a8b", "why": "…"},
-       {"custom": {"title": "Artist — tour name", "when": "Fri 21:00", "where": "Palau Sant Jordi",
-                   "url": "https://official-or-ticketing-link", "price": "From ARS 45,000",
-                   "stat": "17,000-capacity arena, last tickets"},
+       {"custom": {"title": "Artist — tour name", "when": "Fri 21:00", "where": "Madison Square Garden",
+                   "url": "https://official-or-ticketing-link", "price": "From $45",
+                   "stat": "19,500-capacity arena, last tickets"},
         "why": "…"}
      ]
    }

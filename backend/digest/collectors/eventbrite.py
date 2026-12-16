@@ -39,6 +39,12 @@ CITY_PARAMS = {
     "barcelona": {"place_id": "101748323", "slug": "spain--barcelona", "radius_km": 25.0},
     # Locality id from Eventbrite's own place search (checked 2026-12-13).
     "buenos-aires": {"place_id": "421174285", "slug": "argentina--buenos-aires", "radius_km": 25.0},
+    # GET /api/v3/destination/search/places/?q=New York -> id 85977539, place_type
+    # "locality", subtitle "New York, United States", slug "ny--new-york" (checked
+    # 2026-12-15; 85688543 is the state).  18 km from Union Square takes in
+    # Manhattan, Brooklyn, western Queens, the south Bronx and the Hudson
+    # waterfront (Hoboken, Jersey City).
+    "new-york": {"place_id": "85977539", "slug": "ny--new-york", "radius_km": 18.0},
 }
 
 BASE = "https://www.eventbrite.com"

@@ -223,3 +223,10 @@ def test_page_one_failure_is_collector_error():
         _collect(lambda request: httpx.Response(200, text="not json"))
     with pytest.raises(CollectorError):
         _collect(lambda request: httpx.Response(200, json={"errors": [{"message": "boom"}]}))
+
+
+def test_bare_prices_take_the_citys_currency_sign():
+    assert ra._clean_price("30", True, "$") == ("$30", False)
+    assert ra._clean_price("20 / 25", True, "$") == ("$20–25", None)
+    assert ra._clean_price("30", True) == ("€30", False)             # default stays the euro
+    assert ra._CURRENCY_SIGN["US"] == "$" and ra._CURRENCY_SIGN["ES"] == "€"

@@ -117,6 +117,22 @@ CITY_HANDLES: Dict[str, List[str]] = {
         "nicetoclub",                    # Niceto Club, Palermo (venue guide lists this handle)
         "lachicadelosplanes",            # "La chica de los planes", Buenos Aires outings guide
     ],
+    # New York.  Each handle is linked from the organisation's own website
+    # (fetched 2026-12-15) and named by a second source: Wikidata's Instagram
+    # username (P2003) or the NYC seed list in backend/instagram/discover.py,
+    # which was researched separately.  No live Apify run has confirmed recent
+    # posts yet (the Apify account was refusing runs).
+    "new-york": [
+        "secret_nyc",                    # Secret NYC city guide (secretnyc.co + Wikidata)
+        "timeoutnewyork",                # Time Out New York (timeout.com/newyork + seed list)
+        "nyc_forfree",                   # NYC for Free, free events and pop-ups (nycforfree.co + seed list)
+        "thegarden",                     # Madison Square Garden, Knicks / Rangers / arena shows (msg.com + Wikidata)
+        "barclayscenter",                # Barclays Center, Brooklyn: Nets / arena shows (barclayscenter.com + Wikidata)
+        "radiocitymusichall",            # Radio City Music Hall (msg.com + seed list)
+        "websterhall",                   # Webster Hall, East Village (websterhall.com + seed list)
+        "elsewherespace",                # Elsewhere, Bushwick club and rooftop (elsewhere.club + seed list)
+        "nowadaysnyc",                   # Nowadays, Ridgewood dance club (nowadays.nyc + seed list)
+    ],
 }
 
 # City-guide accounts: they do not run events, they pick the best things on in
@@ -125,6 +141,7 @@ CITY_HANDLES: Dict[str, List[str]] = {
 GUIDE_HANDLES: Dict[str, List[str]] = {
     "barcelona": ["planesenbarcelona", "barcelonasecreta", "whatsonbcn", "ordatwins"],
     "buenos-aires": ["lachicadelosplanes"],
+    "new-york": ["secret_nyc", "timeoutnewyork", "nyc_forfree"],
 }
 
 # NOT used by default.  Each is linked from the organisation's own website
@@ -141,6 +158,18 @@ CANDIDATE_HANDLES: Dict[str, List[str]] = {
     "buenos-aires": [
         "fiestabresh", "ciudadculturalkonex", "buenosaires.secreta", "disfrutemosba",
         "timeoutbuenosaires", "complejoartmedia", "teatrovorterix", "hipodromodepalermo",
+    ],
+    # New York, checked 2026-12-15.  One source each: theskint and beacontheatre
+    # are linked from their own sites (theskint.com, msg.com) only; the next four
+    # are in the discover.py seed list only (their sites link the operator's
+    # account or refused the request); brooklynparamount and ubsarena are
+    # unconfirmed guesses.  houseofyesnyc has two sources (houseofyes.org + seed
+    # list) but is kept out of the default list: part of its programme is the
+    # kind of night this digest excludes.
+    "new-york": [
+        "theskint", "beacontheatre",
+        "knockdowncenter", "brooklynsteel", "terminal5nyc", "avantgardnerbk",
+        "brooklynparamount", "ubsarena", "houseofyesnyc",
     ],
 }
 

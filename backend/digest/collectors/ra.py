@@ -39,6 +39,9 @@ CITY_PARAMS = {
     "barcelona": {"area_id": 20, "url_path": "es/barcelona"},
     # { areas(searchTerm: "Buenos Aires") } -> 395 / buenosaires / AR (checked 2026-12-13).
     "buenos-aires": {"area_id": 395, "url_path": "ar/buenosaires"},
+    # { areas(searchTerm: "New York") } -> 8 / "New York City" / newyorkcity / US, and
+    # { area(id: 8) } returns the same (checked 2026-12-15).  605 is New York State.
+    "new-york": {"area_id": 8, "url_path": "us/newyorkcity"},
 }
 
 GRAPHQL_URL = "https://ra.co/graphql"
@@ -98,7 +101,12 @@ _FREE_WORD = re.compile(r"^(?:free|gratis|gratuito|entrada libre|free entry)$", 
 _RANGE = re.compile(r"^€?\s*(%s)\s*€?\s*/\s*€?\s*(%s)\s*€?$" % (_NUM, _NUM))
 
 
-def _clean_price(cost: Optional[str], is_ticketed: Optional[bool] = None):
+# Currency sign for a bare number, by the city's country.  RA's cost is free
+# text with no currency field, so a promoter's plain "30" takes the local sign.
+_CURRENCY_SIGN = {"ES": "€", "US": "$", "AR": "$"}
+
+
+def _clean_price(cost: Optional[str], is_ticketed: Optional[bool] = None, sign: str = "€"):
     """RA ``cost`` is free text from the promoter: '', '€', '0', '10€', '22 / 25 €'.
 
     Returns (price, is_free).  Anything that carries no information -> (None, None).
@@ -113,10 +121,10 @@ def _clean_price(cost: Optional[str], is_ticketed: Optional[bool] = None):
     if _ZERO_NUM.match(text):
         return ("Free", True) if is_ticketed is False else (None, None)
     if _NUMERIC.match(text):
-        return "€%s" % text, False
+        return "%s%s" % (sign, text), False
     m = _RANGE.match(text)
     if m:
-        return "€%s–%s" % (m.group(1), m.group(2)), None
+        return "%s%s–%s" % (sign, m.group(1), m.group(2)), None
     return text, None
 
 
@@ -146,7 +154,7 @@ def _dicts(seq: Any, skipped: List[int]) -> List[dict]:
     return out
 
 
-def _row_to_event(row: Any, zone, start: datetime, end: datetime, seen: set, skipped: List[int]):
+def _row_to_event(row: Any, zone, start: datetime, end: datetime, seen: set, skipped: List[int], sign: str = "€"):
     from backend.digest.models import DigestEvent
 
     ev = row.get("event") if isinstance(row, dict) else None
@@ -167,7 +175,7 @@ def _row_to_event(row: Any, zone, start: datetime, end: datetime, seen: set, ski
     pick = ev.get("pick") if isinstance(ev.get("pick"), dict) else None
     if pick:
         tags.append("RA Pick")
-    price, is_free = _clean_price(ev.get("cost"), ev.get("isTicketed"))
+    price, is_free = _clean_price(ev.get("cost"), ev.get("isTicketed"), sign)
     description = (ev.get("content") or "").strip() or None
     if not description and pick:
         description = (pick.get("blurb") or "").strip() or None
@@ -222,12 +230,13 @@ def parse_listings(payload: Dict[str, Any], city, start: datetime, end: datetime
         raise CollectorError("RA response has no data.eventListings")
 
     zone = city.zone
+    sign = _CURRENCY_SIGN.get(getattr(city, "country", ""), "€")
     seen = set()
     out: List[DigestEvent] = []
     skipped = [0]   # malformed rows / list entries, reported once below
     for row in rows:
         try:
-            ev = _row_to_event(row, zone, start, end, seen, skipped)
+            ev = _row_to_event(row, zone, start, end, seen, skipped, sign)
         except Exception as exc:  # noqa: BLE001 — one odd row must not kill the collector
             skipped[0] += 1
             logger.warning("RA: skipped a malformed event row (%s)", type(exc).__name__)

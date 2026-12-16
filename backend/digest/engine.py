@@ -172,7 +172,8 @@ async def collect_all(
     names = [n for n in (sources or REGISTRY) if n != "instagram"]
     if sources is None:
         # A source with no parameters for this city does not cover it (DICE and
-        # Xceed have no Buenos Aires listings).  Leave it out rather than report
+        # Xceed have no Buenos Aires listings; Xceed has none for New York).
+        # Leave it out rather than report
         # it as broken every day; naming it in --sources still runs it.
         names = [n for n in names if _covers(n, city)]
     start, end = collection_window(city, now)

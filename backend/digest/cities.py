@@ -37,16 +37,30 @@ CITIES = {
         "buenos-aires", "Buenos Aires", "AR", "America/Argentina/Buenos_Aires", -34.5889, -58.4306,
         home_area=("near you (Palermo)", r"palermo|villa crespo|chacarita|colegiales|plaza serrano|plaza italia|comuna 1[45]"),
     ),
+    # Centred on Union Square, Manhattan: radius-based sources then reach all of
+    # Manhattan, Brooklyn's and Queens' venue districts (Williamsburg, Bushwick,
+    # Ridgewood, Long Island City) and the arenas.  No home_area: we do not know
+    # which neighbourhood Gavin is staying in.
+    "new-york": City("new-york", "New York", "US", "America/New_York", 40.7359, -73.9911),
+}
+
+# Other spellings people type for a city key.
+ALIASES = {
+    "nyc": "new-york",
+    "ny": "new-york",
+    "new-york-city": "new-york",
 }
 
 # The city a run covers when --city is not given.  Gavin moved from Barcelona
-# to Buenos Aires in December 2026; change this one line to move the digest.
-DEFAULT_CITY = "buenos-aires"
+# to Buenos Aires in December 2026 and on to New York City (three weeks from
+# 15 December 2026); change this one line to move the digest.
+DEFAULT_CITY = "new-york"
 
 
 def get_city(key: str) -> City:
     try:
-        return CITIES[key.strip().lower().replace(" ", "-").replace("_", "-")]
+        norm = key.strip().lower().replace(" ", "-").replace("_", "-")
+        return CITIES[ALIASES.get(norm, norm)]
     except KeyError:
         raise ValueError("unknown city %r (known: %s)" % (key, ", ".join(sorted(CITIES))))
 

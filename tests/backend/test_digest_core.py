@@ -327,7 +327,7 @@ def test_validate_picks_explains_every_problem():
             {"custom": {"title": "Fetish ball", "when": "Tonight", "where": "x", "url": "https://x.y"}, "why": "no"},
             {"custom": {"title": "Concert"}, "why": "missing fields"},
         ],
-        "tomorrow": [{"id": polenta, "why": "w" * 200}] + [{"id": polenta, "why": "dup"}] * 5,
+        "tomorrow": [{"id": polenta, "why": "w" * 300}] + [{"id": polenta, "why": "dup"}] * 5,
     })
     text = "\n".join(problems)
     assert "that id is in 'tomorrow'" in text
@@ -438,11 +438,9 @@ def test_brief_lists_every_shortlisted_candidate_with_its_id_and_source_status()
 
 # ───────────────────────── Buenos Aires ─────────────────────────
 
-def test_default_city_is_buenos_aires_and_every_spelling_resolves():
-    from backend.digest import cities
-    assert cities.DEFAULT_CITY == "buenos-aires"
+def test_buenos_aires_resolves_under_every_spelling():
     city = get_city("Buenos Aires")
-    assert city is get_city("buenos_aires") is get_city(cities.DEFAULT_CITY)
+    assert city is get_city("buenos_aires") is get_city("buenos-aires")
     assert (city.name, city.country, city.tz) == ("Buenos Aires", "AR", "America/Argentina/Buenos_Aires")
 
 
@@ -464,3 +462,70 @@ def test_in_buenos_aires_no_argentine_boost_but_palermo_is_near_home():
     far = cand.merge_duplicates([make(source="ra", title="Fiesta Bresh", venue="Estadio Obras", address="Núñez")])[0]
     cand.score(far, ba)
     assert home.score == far.score + cand._NEAR_HOME_POINTS
+
+
+# ───────────────────────── New York ─────────────────────────
+
+def test_default_city_is_new_york_and_every_spelling_resolves():
+    from backend.digest import cities
+    assert cities.DEFAULT_CITY == "new-york"
+    city = get_city(cities.DEFAULT_CITY)
+    for spelling in ("new-york", "New York", "new_york", "NYC", " nyc ", "New York City", "new-york-city", "ny"):
+        assert get_city(spelling) is city
+    assert (city.name, city.country, city.tz) == ("New York", "US", "America/New_York")
+    assert city.home_area is None                      # neighbourhood not known: no "near you" nudge
+    assert 40.70 < city.lat < 40.78 and -74.02 < city.lon < -73.95   # Manhattan
+    with pytest.raises(ValueError):
+        get_city("newark")
+
+
+def test_new_york_is_covered_by_every_source_but_xceed():
+    from backend.digest import engine
+    from backend.digest.collectors import REGISTRY, load
+    ny = get_city("new-york")
+    covered = [n for n in REGISTRY if "new-york" in load(n).CITY_PARAMS]
+    assert covered == ["meetup", "ra", "dice", "eventbrite", "luma"]
+    assert [n for n in REGISTRY if engine._covers(n, ny)] == covered
+    assert load("ra").CITY_PARAMS["new-york"] == {"area_id": 8, "url_path": "us/newyorkcity"}
+    dice = load("dice").CITY_PARAMS["new-york"]
+    assert dice["slug"].endswith(dice["city_id"])      # the slug embeds DICE's city id
+    meetup = load("meetup").CITY_PARAMS["new-york"]
+    assert (meetup["lat"], meetup["lon"]) == (ny.lat, ny.lon)
+
+
+def test_new_york_instagram_handles_follow_the_house_rules():
+    from backend.digest.collectors import instagram as ig
+    handles = ig.CITY_HANDLES["new-york"]
+    assert 8 <= len(handles) <= 10                      # each one costs money to scrape
+    everything = handles + ig.CANDIDATE_HANDLES["new-york"]
+    assert len(everything) == len(set(everything))      # no duplicates, no overlap
+    for h in everything:
+        assert h == h.strip().lower() and "@" not in h and " " not in h
+    assert set(ig.GUIDE_HANDLES["new-york"]) <= set(handles)
+
+
+def test_in_new_york_the_argentine_boost_applies_and_nothing_is_near_home():
+    ny = get_city("new-york")
+    event = make(source="ra", title="Fiesta Bresh", venue="Brooklyn Steel", address="319 Frost St, Brooklyn")
+    plain = make(source="ra", title="Fiesta Tropical", venue="Brooklyn Steel", address="319 Frost St, Brooklyn")
+    boosted = cand.merge_duplicates([event])[0]
+    cand.score(boosted, ny)
+    other = cand.merge_duplicates([plain])[0]
+    cand.score(other, ny)
+    assert "Argentine crowd" in boosted.signals and "Argentine crowd" not in other.signals
+    assert boosted.score == other.score + cand._ARGENTINE_POINTS
+    assert not [s for s in boosted.signals if s.startswith("near you")]
+
+
+def test_new_york_place_names_do_not_make_listings_look_alike():
+    a = make(source="dice", title="Holiday Party New York", venue="Brooklyn Steel")
+    b = make(source="ra", title="Comedy Night NYC", venue="Brooklyn Bowl")
+    assert len(cand.merge_duplicates([a, b])) == 2
+    c = make(source="ra", title="Holiday Party NYC", venue="Brooklyn Steel, New York")
+    assert len(cand.merge_duplicates([a, c])) == 1
+
+
+def test_new_in_new_york_reads_as_an_international_crowd():
+    c = cand.merge_duplicates([make(source="meetup", title="New in NYC? Drinks for newcomers")])[0]
+    cand.score(c, get_city("new-york"))
+    assert "international crowd" in c.signals

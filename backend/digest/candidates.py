@@ -82,7 +82,7 @@ def _trim(text: Optional[str], limit: int) -> Optional[str]:
 # Words that say nothing about which event or venue this is.  Leaving them in
 # makes unrelated listings look alike ("… Barcelona" vs "… Barcelona").
 _STOP_TOKENS = frozenset(
-    "barcelona bcn spain buenos aires bsas caba argentina the at en el la de del with presents pres presenta and by amb con in of a i y".split()
+    "barcelona bcn spain buenos aires bsas caba argentina new york nyc ny brooklyn manhattan usa the at en el la de del with presents pres presenta and by amb con in of a i y".split()
 )
 _GENERIC_VENUES = frozenset(["", "tba", "tbc", "secret location", "online", "catalunya", "city center", "city centre"])
 
@@ -269,7 +269,7 @@ _POPULARITY_MAX = 60.0
 _SOURCE_PRIOR = {"meetup": 8, "ra": 8, "xceed": 7, "dice": 7, "luma": 6, "eventbrite": 5}
 
 _BOOSTS = (
-    ("international crowd", 0, r"international|expats?|erasmus|foreigners?|newcomers?|new in (?:town|barcelona|buenos aires)"
+    ("international crowd", 0, r"international|expats?|erasmus|foreigners?|newcomers?|new in (?:town|barcelona|buenos aires|new york|nyc)"
      r"|english[- ]speaking|in english|language exchange|intercambio de idiomas|intercanvi d.idiomes"
      r"|multilingual|polyglot|digital nomads?|couchsurfing|internations"),
     ("social", 5, r"social|mixer|meet new people|make (?:new )?friends|after ?work|networking|pub crawl"

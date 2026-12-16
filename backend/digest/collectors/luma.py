@@ -32,6 +32,9 @@ CITY_PARAMS = {
     "barcelona": {"slug": "barcelona", "place_api_id": "discplace-WcS4REeayDPXV4n"},
     # From api.lu.ma/discover/bootstrap-page and luma.com/buenos-aires (checked 2026-12-13).
     "buenos-aires": {"slug": "buenos-aires", "place_api_id": "discplace-wX2J5xGwAJpznew"},
+    # api.lu.ma/discover/bootstrap-page lists {name: "New York", slug: "nyc",
+    # timezone: "America/New_York", api_id: this} (checked 2026-12-15).
+    "new-york": {"slug": "nyc", "place_api_id": "discplace-Izx1rQVSh8njYpP"},
 }
 
 API = "https://api.lu.ma"

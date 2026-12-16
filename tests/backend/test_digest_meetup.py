@@ -382,3 +382,25 @@ def test_attending_uses_only_yes_count():
     evs = {e.source_id: e for e in meetup.parse_events(gql([missing, present]), CITY, START, END)}
     assert evs["1"].attending is None and evs["1"].attending_label is None
     assert evs["2"].attending == 31 and evs["2"].attending_label == "going"
+
+
+def test_all_zero_headcounts_are_treated_as_hidden_not_as_empty_rooms():
+    from backend.digest.collectors.meetup import blank_hidden_counts
+    from backend.digest.models import DigestEvent
+    from datetime import datetime, timezone
+
+    def ev(i, going, members=0):
+        return DigestEvent(source="meetup", title="Event %d" % i,
+                           start=datetime(2026, 12, 16, 19, tzinfo=timezone.utc), url="https://www.meetup.com/x/events/%d/" % i,
+                           attending=going, attending_label="going", organizer_followers=members,
+                           extra_stats={"waitlist": 0})
+
+    hidden = blank_hidden_counts([ev(i, 0) for i in range(12)])
+    assert all(e.attending is None and e.attending_label is None and e.organizer_followers is None for e in hidden)
+    assert all("waitlist" not in e.extra_stats for e in hidden)
+
+    real = blank_hidden_counts([ev(i, 0) for i in range(11)] + [ev(99, 40, 5000)])
+    assert real[0].attending == 0 and real[-1].attending == 40      # one real number proves the zeros are real
+
+    few = blank_hidden_counts([ev(i, 0) for i in range(3)])
+    assert few[0].attending == 0                                    # too few events to tell

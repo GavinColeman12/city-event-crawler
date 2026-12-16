@@ -44,6 +44,10 @@ CITY_PARAMS = {
     # Centred on Palermo Soho; 12 mi covers the whole city plus Vicente López,
     # Olivos and San Isidro, where the river-side venues are.
     "buenos-aires": {"lat": -34.5889, "lon": -58.4306, "radius": 12},
+    # Centred on Union Square; 8 mi covers Manhattan to Harlem, Brooklyn to
+    # Prospect Park / Bushwick, Long Island City, Astoria and the Hudson
+    # waterfront, and leaves out Long Island, Westchester and most of New Jersey.
+    "new-york": {"lat": 40.7359, "lon": -73.9911, "radius": 8},
 }
 
 GQL_URL = "https://www.meetup.com/gql2"
@@ -297,7 +301,13 @@ async def _post(client: httpx.AsyncClient, budget: _Budget, variables: dict) -> 
         resp = await client.post(
             GQL_URL,
             json={"query": _QUERY, "variables": variables},
-            headers={"Origin": "https://www.meetup.com", "Referer": "https://www.meetup.com/find/"},
+            # Without the client-name header the endpoint answers 403 with an empty
+            # body (it began doing so in late November 2026; checked 2026-12-15).
+            headers={
+                "Origin": "https://www.meetup.com",
+                "Referer": "https://www.meetup.com/find/",
+                "apollographql-client-name": "nextjs-web",
+            },
         )
     if resp.status_code != 200:
         raise CollectorError("meetup: HTTP %d from the GraphQL endpoint (%s)" % (resp.status_code, resp.text[:120].replace("\n", " ")))
@@ -417,6 +427,35 @@ async def _collect_day(client, budget, params, city, s, e) -> Tuple[List[dict], 
     return [], err
 
 
+# Below this many events an all-zero result could be a quiet day, not hidden numbers.
+_HIDDEN_COUNTS_MIN_EVENTS = 10
+
+
+def blank_hidden_counts(events: List[DigestEvent]) -> List[DigestEvent]:
+    """Turn "0 going" into "not published" when Meetup returned zeros for everything.
+
+    Since December 2026 the endpoint answers anonymous callers with 0 for every
+    RSVP count and every group's member count (checked 2026-12-15: a group with
+    64,525 members came back as 0).  A zero on every event of a busy city is
+    Meetup withholding the numbers, not empty rooms, and printing "0 going"
+    would be a false statistic — so the numbers are cleared and a warning marks
+    the source as partial.
+    """
+    if len(events) < _HIDDEN_COUNTS_MIN_EVENTS:
+        return events
+    if any((ev.attending or 0) > 0 or (ev.organizer_followers or 0) > 0 for ev in events):
+        return events
+    for ev in events:
+        ev.attending = None
+        ev.attending_label = None
+        ev.organizer_followers = None
+        ev.sold_out = None
+        if isinstance(ev.extra_stats, dict):
+            ev.extra_stats.pop("waitlist", None)
+    log.warning("meetup: headcounts are hidden from anonymous requests — %d events listed without 'going' numbers", len(events))
+    return events
+
+
 async def collect(city, start, end, client) -> List[DigestEvent]:
     params = CITY_PARAMS.get(city.key)
     if params is None:
@@ -440,7 +479,7 @@ async def collect(city, start, end, client) -> List[DigestEvent]:
             pages.extend(res[0])
     if slices and len(errors) == len(slices):
         raise CollectorError("meetup: every request failed (%s)" % _describe(errors[0]))
-    events = parse_events(pages, city, start, end)
+    events = blank_hidden_counts(parse_events(pages, city, start, end))
     log.info("meetup: %d events from %d requests", len(events), budget.requests)
     return events
 

@@ -61,6 +61,14 @@ CITY_PARAMS = {
         "city_id": "5d8cefe1e3e6e374e99e8cbe",
         "city_name": "Barcelona",
     },
+    # dice.fm/browse/new-york redirects to this slug, and the page's
+    # pageProps.city is {id: 5bbf4db0f06331478e9b2c59, name: "New York",
+    # state_code: "NY", country_code: "US"} (checked 2026-12-15).
+    "new-york": {
+        "slug": "new_york-5bbf4db0f06331478e9b2c59",
+        "city_id": "5bbf4db0f06331478e9b2c59",
+        "city_name": "New York",
+    },
 }
 
 BASE = "https://dice.fm"
