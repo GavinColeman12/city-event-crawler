@@ -52,9 +52,10 @@ ALIASES = {
 }
 
 # The city a run covers when --city is not given.  Gavin moved from Barcelona
-# to Buenos Aires in December 2026 and on to New York City (three weeks from
-# 15 December 2026); change this one line to move the digest.
-DEFAULT_CITY = "new-york"
+# to Buenos Aires in December 2026, spent three weeks in New York City from
+# 15 December and is back in Buenos Aires (Palermo Soho) from 29 December 2026;
+# change this one line to move the digest.
+DEFAULT_CITY = "buenos-aires"
 
 
 def get_city(key: str) -> City:

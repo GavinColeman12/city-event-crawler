@@ -466,10 +466,11 @@ def test_in_buenos_aires_no_argentine_boost_but_palermo_is_near_home():
 
 # ───────────────────────── New York ─────────────────────────
 
-def test_default_city_is_new_york_and_every_spelling_resolves():
+def test_default_city_is_buenos_aires_and_every_new_york_spelling_resolves():
     from backend.digest import cities
-    assert cities.DEFAULT_CITY == "new-york"
-    city = get_city(cities.DEFAULT_CITY)
+    assert cities.DEFAULT_CITY == "buenos-aires"
+    assert get_city(cities.DEFAULT_CITY).home_area[0] == "near you (Palermo)"
+    city = get_city("new-york")
     for spelling in ("new-york", "New York", "new_york", "NYC", " nyc ", "New York City", "new-york-city", "ny"):
         assert get_city(spelling) is city
     assert (city.name, city.country, city.tz) == ("New York", "US", "America/New_York")
