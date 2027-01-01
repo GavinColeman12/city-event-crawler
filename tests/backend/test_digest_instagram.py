@@ -184,3 +184,54 @@ def test_collect_stories_raises_when_every_handle_fails():
             await ig.collect_stories("barcelona", client, "tok", handles=["a", "b"])
     with pytest.raises(CollectorError, match="usage limit"):
         asyncio.run(run())
+
+
+def test_buenos_aires_handle_lists_are_clean_and_consistent():
+    handles = ig.CITY_HANDLES["buenos-aires"]
+    everything = handles + ig.CANDIDATE_HANDLES["buenos-aires"]
+    assert len(everything) == len(set(everything))              # no duplicates, no overlap
+    for h in everything:
+        assert h == h.strip().lower() and "@" not in h and " " not in h
+    assert set(ig.GUIDE_HANDLES["buenos-aires"]) <= set(handles)
+    assert set(ig.STORY_HANDLES["buenos-aires"]) <= set(handles)
+    # look-alikes named in the source list must never be scraped
+    assert not {"niceto.club", "niceto_club", "passline.pa", "movistararena", "fiestabresh"} & set(everything)
+    # the kinds Gavin ruled out stay out of the default list
+    assert not {"mateclubdeconversacion", "spanglishba", "paseosconchicos"} & set(handles)
+
+
+def test_long_handle_lists_are_fetched_in_batches_and_survive_one_failed_batch():
+    calls = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if any("h00" in u for u in body["directUrls"]):
+            return httpx.Response(402, json={"error": {"type": "x", "message": "usage limit"}})
+        return httpx.Response(200, json=[])
+
+    handles = ["h%02d" % i for i in range(40)]
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await ig.collect_posts("buenos-aires", client, "tok", handles=handles)
+
+    assert asyncio.run(run()) == []
+    assert [len(c["directUrls"]) for c in calls] == [16, 16, 8]
+    assert all(c["resultsLimit"] == 3 for c in calls)           # long list: fewer posts each
+    assert sorted(u for c in calls for u in c["directUrls"]) == sorted(ig._profile_url(h) for h in handles)
+
+
+def test_stories_are_read_only_for_the_story_accounts_of_a_long_list():
+    seen = []
+
+    def handler(request):
+        seen.extend(json.loads(request.content)["usernames"])
+        return httpx.Response(200, json=[])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await ig.collect_stories("buenos-aires", client, "tok")
+
+    assert asyncio.run(run()) == []
+    assert sorted(seen) == sorted(ig.STORY_HANDLES["buenos-aires"])

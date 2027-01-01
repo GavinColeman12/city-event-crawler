@@ -18,7 +18,7 @@ from backend.digest.models import DigestEvent, validate_event
 logger = logging.getLogger(__name__)
 
 COLLECTOR_TIMEOUT_SECS = 90.0
-INSTAGRAM_TIMEOUT_SECS = 240.0   # one Apify actor run for every handle
+INSTAGRAM_TIMEOUT_SECS = 400.0   # posts go in batches, stories one run per handle
 APIFY_TOKEN_ENV = "INSTAGRAM_APIFY_TOKEN"
 
 

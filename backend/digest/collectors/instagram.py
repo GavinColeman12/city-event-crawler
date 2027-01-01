@@ -81,6 +81,8 @@ APIFY_ACTOR = "apify/instagram-api-scraper"
 APIFY_RUN_URL = "https://api.apify.com/v2/acts/apify~instagram-api-scraper/run-sync-get-dataset-items"
 APIFY_TIMEOUT_SECS = 120          # server-side actor run limit
 USD_PER_POST = 0.0023             # FREE-tier price; see module docstring
+POSTS_BATCH = 16                  # profiles per actor run, so a run ends inside the limit
+POSTS_CONCURRENCY = 2             # Apify free plan: 5 runs at once; stories use 3
 
 STORIES_ACTOR = "muhammetakkurtt/instagram-scraper"
 STORIES_RUN_URL = "https://api.apify.com/v2/acts/muhammetakkurtt~instagram-scraper/run-sync-get-dataset-items"
@@ -104,18 +106,31 @@ CITY_HANDLES: Dict[str, List[str]] = {
         "whatsonbcn",                    # What's On Barcelona weekly rundown, ~3.5K followers (added at Gavin's request)
         "ordatwins",                     # Orda Twins, Barcelona guides by two creators, ~153K followers (added at Gavin's request)
     ],
-    # Buenos Aires.  The first four returned recent posts in a live run on
-    # 2026-12-13.  The last two are named by a second source each but the posts
-    # actor returned nothing for them that day (it was failing for every handle
-    # in the batch, see CLAUDE.md "Apify actor reliability"); they cost nothing
-    # when they return nothing.
+    # Buenos Aires.  The first six were the original list (four returned posts
+    # in a live run on 2026-12-13).  The rest come from the 123-account list
+    # Gavin supplied on 2027-01-01, each handle matched there against a source;
+    # only the accounts that announce dated plans, parties, gigs or socials are
+    # used.  The others sit in CANDIDATE_HANDLES with the reason.
     "buenos-aires": [
-        "crobarclub",                    # Crobar, Palermo superclub (live run)
-        "movistararenaar",               # Movistar Arena, Villa Crespo, 15,000 capacity (live run)
-        "labombadetiempo",               # La Bomba de Tiempo, Monday percussion night at Konex (live run)
-        "lunaparkoficial",               # Luna Park (live run)
-        "nicetoclub",                    # Niceto Club, Palermo (venue guide lists this handle)
-        "lachicadelosplanes",            # "La chica de los planes", Buenos Aires outings guide
+        # venues and arenas
+        "crobarclub", "movistararenaar", "labombadetiempo", "lunaparkoficial", "nicetoclub",
+        "underclub.bsas", "crobarstudio", "nicetobar", "bahiaclubok", "vitabapalermo",
+        "club.serrano_", "bee_buenosairesok", "teatrovorterix", "latrastiendaoficial", "cckonex",
+        "libertadpalacio", "elrecoleta", "usinadelarte",
+        # plan and agenda curators
+        "lachicadelosplanes", "bsaschipo", "bairescultural", "buenosairesturismo", "timeout.buenosaires",
+        "buenosaires", "paseando.en.ba", "baires.deados", "vivamosba", "hagamosotroplan",
+        "buenosairesconnect", "conociendo.ba", "salidaurbana", "buenosaires.tips", "gratisenbsas",
+        "las.argies", "bacapitalgastronomica", "recitalesbsas",
+        # nightlife agendas, ticketing and party brands
+        "infoticketsarg", "fiestas.electronicas.ba", "technobuenosaires", "buenosairesneversleeps",
+        "bsaselectronica", "lajodita_arg", "passline_argentina", "ticketekar", "venti.app",
+        "bresh", "polenta.polenta", "fiestaplop", "club69.ba", "fiestabartour",
+        "selvabsas", "fuegotechno", "divergente.agency", "feba.producciones",
+        # socials, meet-people nights and run crews
+        "bruniclub", "batriviaquiz", "ba.colectivo", "epic.llama", "pubquizba",
+        "internations_ba", "theconnectionsprojectba", "midnightrunnersbuenosaires",
+        "squadfitnesscrew", "aruncina",
     ],
     # New York.  Each handle is linked from the organisation's own website
     # (fetched 2026-12-15) and named by a second source: Wikidata's Instagram
@@ -140,8 +155,27 @@ CITY_HANDLES: Dict[str, List[str]] = {
 # to be prioritised, so the brief shows their posts first and in full.
 GUIDE_HANDLES: Dict[str, List[str]] = {
     "barcelona": ["planesenbarcelona", "barcelonasecreta", "whatsonbcn", "ordatwins"],
-    "buenos-aires": ["lachicadelosplanes"],
+    "buenos-aires": [
+        "lachicadelosplanes", "bsaschipo", "bairescultural", "buenosairesturismo", "timeout.buenosaires",
+        "baires.deados", "hagamosotroplan", "buenosairesconnect", "salidaurbana", "gratisenbsas",
+        "infoticketsarg", "fiestas.electronicas.ba", "technobuenosaires", "buenosairesneversleeps",
+        "recitalesbsas",
+    ],
     "new-york": ["secret_nyc", "timeoutnewyork", "nyc_forfree"],
+}
+
+# Stories cost one actor run per handle, so a city with a long list names the
+# accounts whose stories are worth it: agendas that post tonight's line-up and
+# clubs that announce dates only in stories.  A city with no entry here has
+# stories read for every handle in CITY_HANDLES.
+STORY_HANDLES: Dict[str, List[str]] = {
+    "buenos-aires": [
+        "buenosairesneversleeps", "infoticketsarg", "fiestas.electronicas.ba", "technobuenosaires",
+        "bsaschipo", "lachicadelosplanes", "bairescultural", "baires.deados",
+        "nicetoclub", "crobarclub", "crobarstudio", "underclub.bsas", "club69.ba",
+        "bahiaclubok", "vitabapalermo", "bresh", "polenta.polenta", "fiestaplop",
+        "bruniclub", "ba.colectivo", "batriviaquiz", "cckonex",
+    ],
 }
 
 # NOT used by default.  Each is linked from the organisation's own website
@@ -154,10 +188,33 @@ CANDIDATE_HANDLES: Dict[str, List[str]] = {
         "ottozutzclub", "moog_barcelona", "opiumbarcelona", "shokobarcelona", "laterrrazza",
         "brunchbcn", "pobleespanyol",
     ],
-    # Guesses that returned nothing on 2026-12-13; none is confirmed.
+    # From Gavin's 2027-01-01 list but not scraped by default, by reason.
     "buenos-aires": [
-        "fiestabresh", "ciudadculturalkonex", "buenosaires.secreta", "disfrutemosba",
-        "timeoutbuenosaires", "complejoartmedia", "teatrovorterix", "hipodromodepalermo",
+        # language exchanges (Gavin does not want these)
+        "mateclubdeconversacion", "spanglishba", "speakit_meetup",
+        # family outings, and parties aimed at over-40s
+        "buenosairesparachicos", "paseosconchicos", "noches_exclusivas", "vivodepaseo",
+        # outside the city proper
+        "malbapuertos", "culturalbuenosaires", "primerplanoonline",
+        # restaurants, bars and food guides: places, not dated events
+        "guiaoleo", "soyepicurea", "foodiebuenosaires", "donde.salimos", "cafesnotablesok",
+        "laguiadeba", "foodtouringba", "paladarbuenosaires", "franks_bar", "palermowineclub",
+        "bareslosnotables", "mercadosannicolas", "coronado.bsas", "hispano_restaurante",
+        # walking tours, news and government
+        "buenosairesanfitriona", "secretsofbuenosaires", "ojos_de_guia", "buenosairesfreewalks",
+        "buenosairesfreetour", "baheraldcom", "thebatimes", "gcba", "buenosairesturcomjuju",
+        # theatre, classical and museums
+        "alternativaescena", "teatrocolon", "filarmonica.ba", "balletteatrocolon",
+        "fundacionteatrosanmartin", "teatro.avenida", "museomacba", "museomalba",
+        "buenosairesmuseo", "museosaavedra",
+        # tiny, possibly dormant, or flagged as uncertain in the list
+        "esgratisba", "disfrutemosba", "agendabuenos", "quehacerenbuenosairesba", "aftersix.ba",
+        "coolbuenosaires", "cremedelacremeba", "paraje_arteson", "paseodelosartistasderecoleta",
+        "buenosairesnetwork", "allmusicparties", "larcpalermobuenosaires", "sitiobuenosaires",
+        # LGBTQ+ party brands and training-only running teams
+        "rheoba", "hipapi.ba", "corre_mas", "buenosairescorre.bac", "runbasebsas",
+        # earlier guesses that returned nothing on 2026-12-13
+        "ciudadculturalkonex", "complejoartmedia", "hipodromodepalermo",
     ],
     # New York, checked 2026-12-15.  One source each: theskint and beacontheatre
     # are linked from their own sites (theskint.com, msg.com) only; the next four
@@ -443,6 +500,8 @@ async def collect_stories(
     """Run the stories actor once for all ``handles`` and return live stories."""
     if not token or not token.strip():
         raise CollectorError("no Apify token configured")
+    if handles is None:
+        handles = STORY_HANDLES.get(getattr(city, "key", city))
     handles = _resolve_handles(city, handles)
     if not handles:
         return []
@@ -513,24 +572,56 @@ async def collect_posts(
     client: httpx.AsyncClient,
     token: str,
     handles: Optional[List[str]] = None,
-    per_account: int = 6,
+    per_account: Optional[int] = None,
     max_age_days: int = 5,
 ) -> List[dict]:
-    """Run the posts actor once for all ``handles`` and return parsed posts."""
+    """Run the posts actor over ``handles`` and return parsed posts.
+
+    Handles go in batches of ``POSTS_BATCH`` profiles, ``POSTS_CONCURRENCY``
+    runs at a time, so a long list fits inside the actor's run limit.  A batch
+    that fails is logged as a warning (the source is then marked partial);
+    only every batch failing raises.  ``per_account`` defaults to 6 for a
+    short list and 3 for a long one.
+    """
     if not token or not token.strip():
         raise CollectorError("no Apify token configured")
     handles = _resolve_handles(city, handles)
     if not handles:
         return []
+    if per_account is None:
+        per_account = 6 if len(handles) <= POSTS_BATCH else 3
 
     now = datetime.now(timezone.utc)
-    run_input = {
-        "directUrls": [_profile_url(h) for h in handles],
-        "resultsType": "posts",
-        "resultsLimit": per_account,
-        "onlyPostsNewerThan": (now - timedelta(days=max_age_days)).strftime("%Y-%m-%d"),
-    }
-    items = await _run_actor(client, APIFY_RUN_URL, run_input, token)
+    newer_than = (now - timedelta(days=max_age_days)).strftime("%Y-%m-%d")
+    batches = [handles[i:i + POSTS_BATCH] for i in range(0, len(handles), POSTS_BATCH)]
+    gate = asyncio.Semaphore(POSTS_CONCURRENCY)
+
+    async def one(batch: List[str]) -> List[Any]:
+        run_input = {
+            "directUrls": [_profile_url(h) for h in batch],
+            "resultsType": "posts",
+            "resultsLimit": per_account,
+            "onlyPostsNewerThan": newer_than,
+        }
+        async with gate:
+            return await _run_actor(client, APIFY_RUN_URL, run_input, token)
+
+    results = await asyncio.gather(*[one(b) for b in batches], return_exceptions=True)
+    items: List[Any] = []
+    failed: List[str] = []
+    last_error: Optional[CollectorError] = None
+    for batch, result in zip(batches, results):
+        if isinstance(result, CollectorError):
+            failed.extend(batch)
+            last_error = result
+        elif isinstance(result, BaseException):
+            raise result
+        else:
+            items.extend(result)
+    if last_error is not None and len(failed) == len(handles):
+        raise last_error
+    if failed:
+        logger.warning("instagram: posts unavailable for %d of %d accounts (%s)", len(failed), len(handles), last_error)
     posts = parse_posts(items, now, max_age_days)
     guides = set(GUIDE_HANDLES.get(getattr(city, "key", city), []))
     for post in posts:
